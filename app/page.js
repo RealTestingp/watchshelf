@@ -5,14 +5,61 @@ import MyLists from "./components/MyLists";
 
 export default function Home() {
 
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [lists, setLists] = useState({
+    watching: [],
+    favorite: [],
+    finished: [],
+  });
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      const data = await getPopularShows();
+      setResults(data);
+      setLoading(false);
+    };
+    load();
+  }, []);
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setLoading(true);
+    const data = await searchShows(query);
+    setResults(data);
+    setLoading(false);
+  };
+
+  const handleAdd = (show, listKey) => {
+    setLists((prev) => {
+      const exists = prev[listKey].some((s) => s.id === show.id);
+      return {
+        ...prev,
+        [listKey]: exists
+          ? prev[listKey].filter((s) => s.id !== show.id)
+          : [...prev[listKey], show],
+      };
+    });
+  };
 
   const handleRemove = (showId, listKey) => {
     setLists((prev) => ({
       ...prev,
       [listKey]: prev[listKey].filter((s) => s.id !== showId),
     }));
-  }
+  };
+
+  const getListStatus = (show) => ({
+    watching: lists.watching.some((s) => s.id === show.id),
+    favorite: lists.favorite.some((s) => s.id === show.id),
+    finished: lists.finished.some((s) => s.id === show.id),
+  });
+
+  const totalAdded = Object.values(lists).flat().length;
 
   return (
     <div className="flex min-h-screen bg-[#08080f] text-white">
