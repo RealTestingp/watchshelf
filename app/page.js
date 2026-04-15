@@ -5,6 +5,8 @@ import MyLists from "./components/MyLists";
 
 export default function Home() {
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const handleRemove = (showId, listKey) => {
     setLists((prev) => ({
       ...prev,
@@ -13,28 +15,45 @@ export default function Home() {
   }
 
   return (
-    <div>
-      <div>
+    <div className="flex min-h-screen bg-[#08080f] text-white">
+      <div
+      className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:static lg:translate-x-0 lg:flex lg:flex-shrink-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
         <MyLists lists={lists} onRemove={handleRemove} />
       </div>
 
       {sidebarOpen && (
-        <div onClick={() => setSidebarOpen(false)}/>
+        <div
+          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
-      <div>
-        <header>
-          <div>
-            <span>
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-[#08080f]/80 backdrop-blur-xl border-b border-white/[0.06]">
+          <div className="flex items-center gap-3">
+            <ion-icon name="tv" class="text-rose-500 text-xl"></ion-icon>
+            <span className="text-lg font-bold tracking-[0.2em] uppercase text-white">
               SHOWSHELF
             </span>
           </div>
-          <button onClick={() => setSidebarOpen(true)}>
-            My Lists ({totalAdded})
+
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="lg:hidden flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 text-xs px-3 py-2 rounded-lg transition-colors cursor-pointer"
+          >
+            <ion-icon name="layers-outline" class="text-base"></ion-icon>
+            My Lists
+            {totalAdded > 0 && (
+              <span className="bg-rose-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+                {totalAdded}
+              </span>
+            )}
           </button>
         </header>
 
         <section>
-          
+
         </section>
       </div>
     </div>
