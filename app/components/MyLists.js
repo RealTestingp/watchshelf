@@ -49,7 +49,7 @@ export default function MyLists({ lists, onRemove }) {
       {/* List Header */}
       <div className="px-5 py-6 border-b border-white/[0.06] flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2">
-          <ion-icon name="layers-outline" className="text-white/50 text-base"></ion-icon>
+          <ion-icon name="list-outline" className="text-white/50 text-base"></ion-icon>
           <h2 className="text-sm font-semibold tracking-widest uppercase text-white/70">My Lists
           </h2>
         </div>
