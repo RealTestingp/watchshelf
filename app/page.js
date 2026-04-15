@@ -26,6 +26,7 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("showLists");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setLists(JSON.parse(saved));
     } catch {
 
