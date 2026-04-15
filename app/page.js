@@ -102,30 +102,30 @@ export default function Home() {
         </header>
 
         {/* Search Bar */}
-        <section>
+        <section className="px-6 pt-7 pb-0">
           <SearchBar
             query={query} setQuery={setQuery} onSearch={handleSearch} loading={loading} />
         </section>
 
-        <section>
-          <p>
+        <section className="px-6 pt-7 pb-6 flex-1">
+          <p className="text-[11px] uppercase tracking-[0.15em] text-white/30 mb-4">
             {query && results.length > 0 ? `Results for "${query}"` : "Top Rated Shows"}
           </p>
 
           {/* Show Cards Section */}
           {loading ? (
-            <div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
               {Array.from({ length: 10}).map((_, i) => (
-                <div key={i}/>
+                <div key={i} className="aspect-[2/3] rounded-xl bg-white/5 animate-pulse"/>
               ))}
             </div>
           ) : results.length === 0 ? (
-            <div>
+            <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
               <ion-icon name="search-outline" class="text-5xl text-white/10"></ion-icon>
-              <p>No Shows Found</p>
+              <p className="text-sm text-white/30">No Shows Found</p>
             </div>
           ) : (
-            <div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
               {results.map((show) => (
                 <ShowCard
                   key={show.id}
