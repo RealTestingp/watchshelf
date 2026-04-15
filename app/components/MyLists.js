@@ -33,14 +33,14 @@ const LIST_CONFIG = [
 ];
 
 export default function MyLists({ lists, onRemove }) {
-  const total = Object.values(lists).flat().length;
+  const total = Object.values(lists ?? {}).flat().length;
 
   return (
     <aside className="w-72 min-h-screen bg-[#0d0d1a] border-r border-white/[0.06] flex flex-col">
       {/* List Header */}
       <div className="px-5 py-6 border-b border-white/[0.06] flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-2">
-          <ion-icon name="layers-outline" class="text-white/50 text-base"></ion-icon>
+          <ion-icon name="layers-outline" className="text-white/50 text-base"></ion-icon>
           <h2 className="text-sm font-semibold tracking-widest uppercase text-white/70">My Lists
           </h2>
         </div>
@@ -55,7 +55,7 @@ export default function MyLists({ lists, onRemove }) {
       <div className="flex-1 overflow-y-auto px-4 py-5">
         {total === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-            <ion-icon name="tv-outline" class="text-4xl text-white/15"></ion-icon>
+            <ion-icon name="tv-outline" className="text-4xl text-white/15"></ion-icon>
             <p className="text-xs text-white/30 leading-relaxed">Hover over a show<br />to add it to a list</p>
           </div>
         ) : (
@@ -68,7 +68,7 @@ export default function MyLists({ lists, onRemove }) {
 
                   {/* List label */}
                   <div className={`flex items-center gap-2 mb-2 pb-2 border-b ${border}`}>
-                    <ion-icon name={icon} class={`${text} text-sm`}></ion-icon>
+                    <ion-icon name={icon} className={`${text} text-sm`}></ion-icon>
                     <span className={`text-xs font-semibold uppercase tracking-wider ${text}`}>
                       {label}
                     </span>
@@ -102,7 +102,7 @@ export default function MyLists({ lists, onRemove }) {
                           onClick={() => onRemove(show.id, key)}
                           className="opacity-0 group-hover/item:opacity-100 text-white/30 hover:text-rose-400 transition-all cursor-pointer"
                         >
-                          <ion-icon name="close-outline" class="text-base"></ion-icon>
+                          <ion-icon name="close-outline" className="text-base"></ion-icon>
                         </button>
                       </li>
                     ))}
