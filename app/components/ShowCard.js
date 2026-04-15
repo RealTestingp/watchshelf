@@ -81,12 +81,10 @@ export default function ShowCard({ show, onAdd, listStatus, priority }) {
           <p className="text-xs text-white/40 truncate">
             {show.genres?.slice(0, 2).join(" · ")}
           </p>
-          {show.rating?.average && (
-            <span className="text-xs text-amber-400 flex-shrink-0 ml-2">
-              <ion-icon name="star" className="text-sm flex-shrink-0"></ion-icon>
-              {show.rating.average}
-            </span>
-          )}
+          <span className={`text-xs flex-shrink-0 ml-2 flex items-center gap-0.5 ${show.rating?.average ? "text-amber-400" : "text-white/30"}`}>
+            <ion-icon name="star" className="text-sm flex-shrink-0"></ion-icon>
+            {show.rating?.average ?? "N/A"}
+          </span>
         </div>
       </div>
     </div>
