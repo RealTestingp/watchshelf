@@ -12,10 +12,23 @@ export default function Home() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [lists, setLists] = useState({
-    watching: [],
-    favorite: [],
-    finished: [],
+  const [lists, setLists] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("showLists");
+      return saved
+        ? JSON.parse(saved)
+        : {
+            watching: [],
+            favorite: [],
+            finished: [],
+          };
+    }
+
+    return {
+      watching: [],
+      favorite: [],
+      finished: [],
+    };
   });
 
   useEffect(() => {
@@ -27,6 +40,10 @@ export default function Home() {
     };
     load();
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem("showLists", JSON.stringify(lists));
+  }, [lists]);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -64,6 +81,53 @@ export default function Home() {
 
   const totalAdded = Object.values(lists).flat().length;
 
+  const exportLists = () => {
+    const exportData = {
+      exportedAt: new Date().toISOString(),
+      lists,
+    };
+
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `showshelf-lists-${new Date()
+      .toISOString()
+      .slice(0, 10)}.json`;
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
+  const importLists = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      try {
+        const importedLists = JSON.parse(e.target.result);
+
+        setLists({
+          watching: importedLists.watching || [],
+          favorite: importedLists.favorite || [],
+          finished: importedLists.finished || [],
+        });
+      } catch {
+        alert("Invalid JSON file");
+      }
+    };
+
+    reader.readAsText(file);
+
+    event.target.value = "";
+  };
+
   return (
     <div className="flex min-h-screen bg-[#08080f] text-white">
       <div
@@ -82,17 +146,38 @@ export default function Home() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-[#08080f]/80 backdrop-blur-xl border-b border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <ion-icon name="tv" class="text-rose-500 text-xl"></ion-icon>
+            <ion-icon name="tv" className="text-rose-500 text-xl"></ion-icon>
             <span className="text-lg font-bold tracking-[0.2em] uppercase text-white">
               SHOWSHELF
             </span>
+          </div>
+
+          {/* Export */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={exportLists}
+              className="hidden sm:flex bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 text-xs px-3 py-2 rounded-lg"
+            >
+              Export Lists
+            </button>
+
+            {/* Import Lists */}
+            <label className="hidden sm:flex bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 text-xs px-3 py-2 rounded-lg cursor-pointer">
+              Import Lists
+              <input
+                type="file"
+                accept=".json"
+                onChange={importLists}
+                className="hidden"
+              />
+            </label>
           </div>
 
           <button
             onClick={() => setSidebarOpen(true)}
             className="lg:hidden flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 text-xs px-3 py-2 rounded-lg transition-colors cursor-pointer"
           >
-            <ion-icon name="layers-outline" class="text-base"></ion-icon>
+            <ion-icon name="layers-outline" className="text-base"></ion-icon>
             My Lists
             {totalAdded > 0 && (
               <span className="bg-rose-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
@@ -122,7 +207,7 @@ export default function Home() {
             </div>
           ) : results.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
-              <ion-icon name="search-outline" class="text-5xl text-white/10"></ion-icon>
+              <ion-icon name="search-outline" className="text-5xl text-white/10"></ion-icon>
               <p className="text-sm text-white/30">No Shows Found</p>
             </div>
           ) : (
