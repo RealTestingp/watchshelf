@@ -20,8 +20,8 @@ const LIST_BUTTONS = [
   {
     key: "finished",
     label: "Finished",
-    iconOff: "bookmark-outline",
-    iconOn: "bookmark",
+    iconOff: "checkmark-done-outline",
+    iconOn: "checkmark-done",
     activeClass: "bg-violet-500/30 border-violet-400 text-violet-300",
   },
 ];

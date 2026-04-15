@@ -24,7 +24,7 @@ const LIST_CONFIG = [
   {
     key: "finished",
     label: "Finished",
-    icon: "bookmark",
+    icon: "checkmark-done-outline",
     dot: "bg-violet-400",
     text: "text-violet-400",
     border: "border-violet-400/30",
