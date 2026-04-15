@@ -26,7 +26,7 @@ const LIST_BUTTONS = [
   },
 ];
 
-export default function ShowCard({ show, onAdd, listStatus }) {
+export default function ShowCard({ show, onAdd, listStatus, priority }) {
   return (
     <div className="group flex flex-col">
       {/* Show Poster */}
@@ -37,6 +37,8 @@ export default function ShowCard({ show, onAdd, listStatus }) {
             alt={show.name}
             width={32}
             height={44}
+            loading={priority ? "eager" : "lazy"}
+            priority={priority}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
