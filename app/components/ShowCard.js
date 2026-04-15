@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 const LIST_BUTTONS = [
   {
     key: "watching",
@@ -23,3 +25,66 @@ const LIST_BUTTONS = [
     activeClass: "bg-violet-500/30 border-violet-400 text-violet-300",
   },
 ];
+
+export default function ShowCard({ show, onAdd, listStatus }) {
+  return (
+    <div className="group flex flex-col">
+      {/* Show Poster */}
+      <div className="relative rounded-xl overflow-hidden aspect-[2/3] bg-white/5">
+        {show.image?.medium ? (
+          <Image
+            src={show.image.medium}
+            alt={show.name}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-white/20 text-xs tracking-widest">
+            NO IMAGE
+          </div>
+        )}
+
+        {/* Hover Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+          <div className="flex flex-col gap-1.5 w-full">
+            {LIST_BUTTONS.map(({ key, label, iconOff, iconOn, activeClass }) => {
+              const isActive = listStatus?.[key];
+              return (
+                <button
+                  key={key}
+                  onClick={() => onAdd(show, key)}
+                  className={`flex items-center gap-2 w-full px-3 py-1.5 rounded-lg border text-xs backdrop-blur-sm transition-all cursor-pointer
+                    ${isActive
+                      ? activeClass
+                      : "bg-white/10 border-white/15 text-white hover:bg-white/20"
+                    }`}
+                >
+                  <ion-icon
+                    name={isActive ? iconOn : iconOff}
+                    class="text-sm flex-shrink-0"
+                  ></ion-icon>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Show Info */}
+      <div className="pt-2.5 px-0.5">
+        <p className="text-sm font-medium text-white/90 truncate">{show.name}</p>
+        <div className="flex items-center justify-between mt-0.5">
+          <p className="text-xs text-white/40 truncate">
+            {show.genres?.slice(0, 2).join(" · ")}
+          </p>
+          {show.rating?.average && (
+            <span className="text-xs text-amber-400 flex-shrink-0 ml-2">
+              <ion-icon name="star" className="text-sm flex-shrink-0"></ion-icon>
+              {show.rating.average}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
