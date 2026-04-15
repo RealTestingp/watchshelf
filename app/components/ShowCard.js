@@ -35,6 +35,8 @@ export default function ShowCard({ show, onAdd, listStatus }) {
           <Image
             src={show.image.medium}
             alt={show.name}
+            width={32}
+            height={44}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
@@ -60,7 +62,7 @@ export default function ShowCard({ show, onAdd, listStatus }) {
                 >
                   <ion-icon
                     name={isActive ? iconOn : iconOff}
-                    class="text-sm flex-shrink-0"
+                    className="text-sm flex-shrink-0"
                   ></ion-icon>
                   {label}
                 </button>
