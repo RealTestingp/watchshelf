@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react";
+import { searchShows, getPopularShows } from "./lib/ShowService";
 import MyLists from "./components/MyLists";
 import SearchBar from "./components/SearchBar";
 import ShowCard from "./components/ShowCard";
