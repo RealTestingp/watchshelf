@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import MyLists from "./components/MyLists";
+import SearchBar from "./components/SearchBar";
+import ShowCard from "./components/ShowCard";
 
 export default function Home() {
 
@@ -99,8 +101,41 @@ export default function Home() {
           </button>
         </header>
 
+        {/* Search Bar */}
         <section>
+          <SearchBar
+            query={query} setQuery={setQuery} onSearch={handleSearch} loading={loading} />
+        </section>
 
+        <section>
+          <p>
+            {query && results.length > 0 ? `Results for "${query}"` : "Top Rated Shows"}
+          </p>
+
+          {/* Show Cards Section */}
+          {loading ? (
+            <div>
+              {Array.from({ length: 10}).map((_, i) => (
+                <div key={i}/>
+              ))}
+            </div>
+          ) : results.length === 0 ? (
+            <div>
+              <ion-icon name="search-outline" class="text-5xl text-white/10"></ion-icon>
+              <p>No Shows Found</p>
+            </div>
+          ) : (
+            <div>
+              {results.map((show) => (
+                <ShowCard
+                  key={show.id}
+                  show={show}
+                  onAdd={handleAdd}
+                  listStatus={getListStatus(show)}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>
