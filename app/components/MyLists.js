@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const LIST_CONFIG = [
@@ -33,7 +34,15 @@ const LIST_CONFIG = [
 ];
 
 export default function MyLists({ lists, onRemove }) {
-  const total = Object.values(lists ?? {}).flat().length;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
+  const safeLists = mounted ? lists : { watching: [], favorite: [], finished: [] };
+  const total = Object.values(safeLists).flat().length;
 
   return (
     <aside className="w-72 min-h-screen bg-[#0d0d1a] border-r border-white/[0.06] flex flex-col">
@@ -61,7 +70,7 @@ export default function MyLists({ lists, onRemove }) {
         ) : (
           <div className="flex flex-col gap-5">
             {LIST_CONFIG.map(({ key, label, icon, dot, text, border, bg }) => {
-              const items = lists[key] || [];
+              const items = safeLists[key] || [];
               if (items.length === 0) return null;
               return (
                 <div key={key}>

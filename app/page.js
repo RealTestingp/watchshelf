@@ -6,30 +6,32 @@ import MyLists from "./components/MyLists";
 import SearchBar from "./components/SearchBar";
 import ShowCard from "./components/ShowCard";
 
+const EMPTY = {
+    watching: [],
+    favorite: [],
+    finished: [],
+  };
+
 export default function Home() {
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [lists, setLists] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("showLists");
-      return saved
-        ? JSON.parse(saved)
-        : {
-            watching: [],
-            favorite: [],
-            finished: [],
-          };
-    }
+  const [message, setMessage] = useState(null);
+  const [mounted, setMounted] = useState(false);
 
-    return {
-      watching: [],
-      favorite: [],
-      finished: [],
-    };
-  });
+  const [lists, setLists] = useState(EMPTY);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("showLists");
+      if (saved) setLists(JSON.parse(saved));
+    } catch {
+
+    }
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -42,8 +44,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("showLists", JSON.stringify(lists));
-  }, [lists]);
+    if (mounted) {
+      localStorage.setItem("showLists", JSON.stringify(lists));
+    }
+  }, [lists, mounted]);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -79,7 +83,7 @@ export default function Home() {
     finished: lists.finished.some((s) => s.id === show.id),
   });
 
-  const totalAdded = Object.values(lists).flat().length;
+  const totalAdded = mounted ? Object.values(lists).flat().length : 0;
 
   const exportLists = () => {
     const exportData = {
@@ -101,6 +105,9 @@ export default function Home() {
     link.click();
 
     URL.revokeObjectURL(url);
+
+    setMessage("Export successful");
+    setTimeout(() => setMessage(null), 2000);
   };
 
   const importLists = (event) => {
@@ -111,20 +118,23 @@ export default function Home() {
 
     reader.onload = (e) => {
       try {
-        const importedLists = JSON.parse(e.target.result);
+        const imported = JSON.parse(e.target.result);
 
         setLists({
-          watching: importedLists.watching || [],
-          favorite: importedLists.favorite || [],
-          finished: importedLists.finished || [],
+          watching: imported.lists?.watching || [],
+          favorite: imported.lists?.favorite || [],
+          finished: imported.lists?.finished || [],
         });
+
+        setMessage("Import successful");
       } catch {
-        alert("Invalid JSON file");
+        setMessage("Import failed");
       }
+
+      setTimeout(() => setMessage(null), 2000);
     };
 
     reader.readAsText(file);
-
     event.target.value = "";
   };
 
@@ -187,6 +197,10 @@ export default function Home() {
           </button>
         </header>
 
+        {message && (
+          <div className="px-6 py-2 text-sm text-white/80">{message}</div>
+        )}
+
         {/* Search Bar */}
         <section className="px-6 pt-7 pb-0">
           <SearchBar
@@ -212,12 +226,13 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-              {results.map((show) => (
+              {results.map((show, index) => (
                 <ShowCard
                   key={show.id}
                   show={show}
                   onAdd={handleAdd}
                   listStatus={getListStatus(show)}
+                  priority={index < 4}
                 />
               ))}
             </div>
