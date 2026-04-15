@@ -17,6 +17,26 @@ export default function Home() {
       <div>
         <MyLists lists={lists} onRemove={handleRemove} />
       </div>
+
+      {sidebarOpen && (
+        <div onClick={() => setSidebarOpen(false)}/>
+      )}
+      <div>
+        <header>
+          <div>
+            <span>
+              SHOWSHELF
+            </span>
+          </div>
+          <button onClick={() => setSidebarOpen(true)}>
+            My Lists ({totalAdded})
+          </button>
+        </header>
+
+        <section>
+          
+        </section>
+      </div>
     </div>
   );
 }
