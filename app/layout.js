@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "ShowShelf",
+  title: "WatchShelf",
   description: "Track your favorite TV shows",
 };
 
