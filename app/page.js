@@ -5,6 +5,7 @@ import { searchShows, getPopularShows } from "./lib/ShowService";
 import MyLists from "./components/MyLists";
 import SearchBar from "./components/SearchBar";
 import ShowCard from "./components/ShowCard";
+import ShowInfo from "./components/ShowInfo";
 
 const EMPTY = {
     watching: [],
@@ -20,17 +21,22 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [message, setMessage] = useState(null);
   const [mounted, setMounted] = useState(false);
-
   const [lists, setLists] = useState(EMPTY);
+
+  const [selectedShow, setSelectedShow] = useState(null);
+
+  const [watchedEpisodes, setWatchedEpisodes] = useState({});
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("showLists");
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setLists(JSON.parse(saved));
-    } catch {
-
-    }
+    } catch {}
+    try {
+      const savedWatched = localStorage.getItem("watchedEpisodes");
+      if (savedWatched) setWatchedEpisodes(JSON.parse(savedWatched));
+    } catch {}
     setMounted(true);
   }, []);
 
@@ -49,6 +55,12 @@ export default function Home() {
       localStorage.setItem("showLists", JSON.stringify(lists));
     }
   }, [lists, mounted]);
+
+  useEffect(() => {
+    if (mounted) {
+      localStorage.setItem("watchedEpisodes", JSON.stringify(watchedEpisodes));
+    }
+  }, [watchedEpisodes, mounted]);
 
   const handleSearch = async (e) => {
     e.preventDefault();
@@ -78,6 +90,13 @@ export default function Home() {
     }));
   };
 
+  const handleToggleEpisode = (key) => {
+    setWatchedEpisodes((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
   const getListStatus = (show) => ({
     watching: lists.watching.some((s) => s.id === show.id),
     favorite: lists.favorite.some((s) => s.id === show.id),
@@ -87,26 +106,15 @@ export default function Home() {
   const totalAdded = mounted ? Object.values(lists).flat().length : 0;
 
   const exportLists = () => {
-    const exportData = {
-      exportedAt: new Date().toISOString(),
-      lists,
-    };
-
+    const exportData = { exportedAt: new Date().toISOString(), lists };
     const dataStr = JSON.stringify(exportData, null, 2);
     const blob = new Blob([dataStr], { type: "application/json" });
-
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-
     link.href = url;
-    link.download = `showshelf-lists-${new Date()
-      .toISOString()
-      .slice(0, 10)}.json`;
-
+    link.download = `showshelf-lists-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
-
     URL.revokeObjectURL(url);
-
     setMessage("Export successful");
     setTimeout(() => setMessage(null), 2000);
   };
@@ -114,27 +122,21 @@ export default function Home() {
   const importLists = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
-
     reader.onload = (e) => {
       try {
         const imported = JSON.parse(e.target.result);
-
         setLists({
           watching: imported.lists?.watching || [],
           favorite: imported.lists?.favorite || [],
           finished: imported.lists?.finished || [],
         });
-
         setMessage("Import successful");
       } catch {
         setMessage("Import failed");
       }
-
       setTimeout(() => setMessage(null), 2000);
     };
-
     reader.readAsText(file);
     event.target.value = "";
   };
@@ -142,7 +144,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen bg-[#08080f] text-white">
       <div
-      className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:static lg:translate-x-0 lg:flex lg:flex-shrink-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:static lg:translate-x-0 lg:flex lg:flex-shrink-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <MyLists lists={lists} onRemove={handleRemove} />
       </div>
@@ -157,13 +159,13 @@ export default function Home() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-[#08080f]/80 backdrop-blur-xl border-b border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <ion-icon name="tv" className="text-rose-500 text-xl"></ion-icon>
+            <ion-icon name="tv" className="text-blue-500 text-xl"></ion-icon>
             <span className="text-lg font-bold tracking-[0.2em] uppercase text-white">
               SHOWSHELF
             </span>
           </div>
 
-          {/* Export */}
+          {/* Export Lists */}
           <div className="flex items-center gap-2">
             <button
               onClick={exportLists}
@@ -175,12 +177,7 @@ export default function Home() {
             {/* Import Lists */}
             <label className="hidden sm:flex bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 text-xs px-3 py-2 rounded-lg cursor-pointer">
               Import Lists
-              <input
-                type="file"
-                accept=".json"
-                onChange={importLists}
-                className="hidden"
-              />
+              <input type="file" accept=".json" onChange={importLists} className="hidden" />
             </label>
           </div>
 
@@ -191,7 +188,7 @@ export default function Home() {
             <ion-icon name="layers-outline" className="text-base"></ion-icon>
             My Lists
             {totalAdded > 0 && (
-              <span className="bg-rose-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+              <span className="bg-blue-600 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
                 {totalAdded}
               </span>
             )}
@@ -216,8 +213,8 @@ export default function Home() {
           {/* Show Cards Section */}
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-              {Array.from({ length: 10}).map((_, i) => (
-                <div key={i} className="aspect-[2/3] rounded-xl bg-white/5 animate-pulse"/>
+              {Array.from({ length: 10 }).map((_, i) => (
+                <div key={i} className="aspect-[2/3] rounded-xl bg-white/5 animate-pulse" />
               ))}
             </div>
           ) : results.length === 0 ? (
@@ -234,12 +231,23 @@ export default function Home() {
                   onAdd={handleAdd}
                   listStatus={getListStatus(show)}
                   priority={index < 4}
+                  onShowClick={setSelectedShow}
                 />
               ))}
             </div>
           )}
         </section>
       </div>
+
+        {/* Show Info */}
+        {selectedShow && (
+        <ShowInfo
+          show={selectedShow}
+          onClose={() => setSelectedShow(null)}
+          watchedEpisodes={watchedEpisodes}
+          onToggleEpisode={handleToggleEpisode}
+        />
+      )}
     </div>
   );
 }
