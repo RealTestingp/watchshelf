@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+
+
 const LIST_CONFIG = [
   {
     key: "watching",
@@ -32,6 +34,19 @@ const LIST_CONFIG = [
 
 export default function MyLists({ lists, onRemove, onShowClick }) {
   const [mounted, setMounted] = useState(false);
+
+  const [openLists, setOpenLists] = useState({
+    watching: true,
+    favorite: true,
+    finished: true,
+  });
+
+  const toggleSection = (key) => {
+    setOpenLists((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -73,7 +88,7 @@ export default function MyLists({ lists, onRemove, onShowClick }) {
                 <div key={key}>
 
                   {/* List label */}
-                  <div className={`flex items-center gap-2 mb-2 pb-2 border-b ${border}`}>
+                  <button onClick={() => toggleSection(key)} className={`w-full flex items-center gap-2 mb-2 pb-2 border-b ${border} cursor-pointer`}>
                     <ion-icon name={icon} className={`${text} text-sm`}></ion-icon>
                     <span className={`text-xs font-semibold uppercase tracking-wider ${text}`}>
                       {label}
@@ -81,10 +96,20 @@ export default function MyLists({ lists, onRemove, onShowClick }) {
                     <span className={`ml-auto text-[10px] ${text} ${bg} border ${border} rounded-full px-2 py-0.5`}>
                       {items.length}
                     </span>
-                  </div>
+                    <span
+                      className={`ml-2 text-sm transition-transform duration-200 ${
+                        openLists[key] ? "rotate-0" : "-rotate-90"
+                      }`}
+                    >
+                      <ion-icon name="chevron-down"></ion-icon>
+                    </span>
+                  </button>
 
                   {/* List shows */}
-                  <ul className="flex flex-col gap-1">
+                    <ul className={`flex flex-col gap-1 overflow-hidden transition-all duration-300 ease-in-out ${ openLists[key]
+                      ? "max-h-96 opacity-100 mt-1"
+                      : "max-h-0 opacity-0 mt-0"
+                  }`}>
                     {items.map((show) => (
                       <li
                         key={show.id}
