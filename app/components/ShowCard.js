@@ -26,17 +26,20 @@ const LIST_BUTTONS = [
   },
 ];
 
-export default function ShowCard({ show, onAdd, listStatus, priority }) {
+export default function ShowCard({ show, onAdd, listStatus, priority, onShowClick }) {
   return (
     <div className="group flex flex-col">
       {/* Show Poster */}
-      <div className="relative rounded-xl overflow-hidden aspect-[2/3] bg-white/5">
+      <div
+        onClick={() => onShowClick(show)}
+        className="relative rounded-xl overflow-hidden aspect-[2/3] bg-white/5 w-full text-left cursor-pointer"
+      >
         {show.image?.medium ? (
           <Image
             src={show.image.medium}
             alt={show.name}
-            width={32}
-            height={44}
+            width={210}
+            height={295}
             loading={priority ? "eager" : "lazy"}
             priority={priority}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -55,7 +58,10 @@ export default function ShowCard({ show, onAdd, listStatus, priority }) {
               return (
                 <button
                   key={key}
-                  onClick={() => onAdd(show, key)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAdd(show, key);
+                  }}
                   className={`flex items-center gap-2 w-full px-3 py-1.5 rounded-lg border text-xs backdrop-blur-sm transition-all cursor-pointer
                     ${isActive
                       ? activeClass
@@ -75,7 +81,10 @@ export default function ShowCard({ show, onAdd, listStatus, priority }) {
       </div>
 
       {/* Show Info */}
-      <div className="pt-2.5 px-0.5">
+      <button
+        className="pt-2.5 px-0.5 text-left w-full hover:opacity-80 transition-opacity cursor-pointer"
+        onClick={() => onShowClick(show)}
+      >
         <p className="text-sm font-medium text-white/90 truncate">{show.name}</p>
         <div className="flex items-center justify-between mt-0.5">
           <p className="text-xs text-white/40 truncate">
@@ -86,7 +95,7 @@ export default function ShowCard({ show, onAdd, listStatus, priority }) {
             {show.rating?.average ?? "N/A"}
           </span>
         </div>
-      </div>
+      </button>
     </div>
   );
 }
