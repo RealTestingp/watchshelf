@@ -117,7 +117,7 @@ export default function Home() {
     const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
       now.getDate()
     )}T${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-    link.download = `showshelf-lists-${timestamp}.json`;
+    link.download = `watchshelf-lists-${timestamp}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setMessage("Export successful");
@@ -166,7 +166,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <ion-icon name="tv" className="text-blue-500 text-xl"></ion-icon>
             <span className="text-lg font-bold tracking-[0.2em] uppercase text-white">
-              SHOWSHELF
+              WATCHSHELF
             </span>
           </div>
 
