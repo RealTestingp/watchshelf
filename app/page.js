@@ -112,7 +112,12 @@ export default function Home() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `showshelf-lists-${new Date().toISOString().slice(0, 10)}.json`;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+      now.getDate()
+    )}T${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+    link.download = `showshelf-lists-${timestamp}.json`;
     link.click();
     URL.revokeObjectURL(url);
     setMessage("Export successful");
