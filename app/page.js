@@ -146,7 +146,7 @@ export default function Home() {
       <div
         className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:static lg:translate-x-0 lg:flex lg:flex-shrink-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <MyLists lists={lists} onRemove={handleRemove} />
+        <MyLists lists={lists} onRemove={handleRemove} onShowClick={setSelectedShow} />
       </div>
 
       {sidebarOpen && (
