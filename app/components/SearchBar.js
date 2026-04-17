@@ -17,7 +17,7 @@ export default function SearchBar({ query, setQuery, onSearch, loading }) {
         <button
           type="submit"
           disabled={loading}
-          className="bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-medium tracking-widest uppercase px-7 py-4 transition-colors flex-shrink-0 cursor-pointer"
+          className="bg-blue-600 hover:bg-blue-600 disabled:opacity-50 text-white text-xs font-bold tracking-widest uppercase px-7 py-4 transition-colors flex-shrink-0 cursor-pointer"
         >
           {loading ? (
             <ion-icon name="hourglass-outline" class="text-base"></ion-icon>
