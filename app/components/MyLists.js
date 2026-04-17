@@ -8,32 +8,29 @@ const LIST_CONFIG = [
     key: "watching",
     label: "Watching",
     icon: "eye",
-    dot: "bg-sky-400",
-    text: "text-sky-400",
-    border: "border-sky-400/30",
-    bg: "bg-sky-400/10",
+    text: "text-blue-400",
+    border: "border-blue-400/30",
+    bg: "bg-blue-400/10",
   },
   {
     key: "favorite",
     label: "Favorites",
     icon: "heart",
-    dot: "bg-rose-400",
-    text: "text-rose-400",
-    border: "border-rose-400/30",
-    bg: "bg-rose-400/10",
+    text: "text-red-400",
+    border: "border-red-400/30",
+    bg: "bg-red-400/10",
   },
   {
     key: "finished",
     label: "Finished",
     icon: "checkmark-done-outline",
-    dot: "bg-violet-400",
-    text: "text-violet-400",
-    border: "border-violet-400/30",
-    bg: "bg-violet-400/10",
+    text: "text-yellow-400",
+    border: "border-yellow-400/30",
+    bg: "bg-yellow-400/10",
   },
 ];
 
-export default function MyLists({ lists, onRemove }) {
+export default function MyLists({ lists, onRemove, onShowClick }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -69,7 +66,7 @@ export default function MyLists({ lists, onRemove }) {
           </div>
         ) : (
           <div className="flex flex-col gap-5">
-            {LIST_CONFIG.map(({ key, label, icon, dot, text, border, bg }) => {
+            {LIST_CONFIG.map(({ key, label, icon, text, border, bg }) => {
               const items = safeLists[key] || [];
               if (items.length === 0) return null;
               return (
@@ -93,23 +90,32 @@ export default function MyLists({ lists, onRemove }) {
                         key={show.id}
                         className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/5 transition-colors group/item"
                       >
-                        {show.image?.medium ? (
-                          <Image
-                            src={show.image.medium}
-                            alt={show.name}
-                            width={32}
-                            height={44}
-                            className="w-8 h-11 object-cover rounded-md flex-shrink-0"
-                          />
-                        ) : (
-                          <div className="w-8 h-11 rounded-md bg-white/5 flex-shrink-0" />
-                        )}
-                        <span className="flex-1 text-xs text-white/70 truncate">
-                          {show.name}
-                        </span>
+                        {/* Clickable poster and name for MyList */}
+                        <button
+                          onClick={() => onShowClick(show)}
+                          className="flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer"
+                          title={`View ${show.name} episodes`}
+                        >
+                          {show.image?.medium ? (
+                            <Image
+                              src={show.image.medium}
+                              alt={show.name}
+                              width={32}
+                              height={44}
+                              className="w-8 h-11 object-cover rounded-md flex-shrink-0"
+                            />
+                          ) : (
+                            <div className="w-8 h-11 rounded-md bg-white/5 flex-shrink-0" />
+                          )}
+                          <span className="flex-1 text-xs text-white/70 truncate hover:text-white/90 transition-colors">
+                            {show.name}
+                          </span>
+                        </button>
+
+                        {/* Remove button */}
                         <button
                           onClick={() => onRemove(show.id, key)}
-                          className="opacity-0 group-hover/item:opacity-100 text-white/30 hover:text-rose-400 transition-all cursor-pointer"
+                          className="opacity-0 group-hover/item:opacity-100 text-white/30 hover:text-blue-400 transition-all cursor-pointer flex-shrink-0"
                         >
                           <ion-icon name="close-outline" className="text-base"></ion-icon>
                         </button>
